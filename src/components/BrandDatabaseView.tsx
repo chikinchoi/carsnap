@@ -3,7 +3,6 @@ import {
   Search,
   MapPin,
   Factory,
-  Calendar,
   ArrowUpRight,
   ChevronDown,
   ChevronUp,
@@ -124,11 +123,6 @@ export function BrandDatabaseView({
     }).filter((item): item is BrandSearchMatch => item !== null);
   }, [query, country]);
 
-  const totalModelsCount = useMemo(
-    () => CAR_BRANDS.reduce((sum, b) => sum + b.allModels.length, 0),
-    []
-  );
-
   const sortModelsByPrice = (models: BrandModelSummary[]) =>
     [...models].sort((a, b) =>
       priceOrder === 'desc' ? b.priceSortHKD - a.priceSortHKD : a.priceSortHKD - b.priceSortHKD
@@ -137,12 +131,6 @@ export function BrandDatabaseView({
   return (
     <section className="brands-section" aria-label="Car Brands">
       <div className="catalog-header">
-        <div>
-          <h1 className="section-heading">
-            Car Brands ({CAR_BRANDS.length}) · {totalModelsCount} Models
-          </h1>
-        </div>
-
         <label className="search-field search-field-wide" htmlFor="input-search-brands">
           <Search size={16} />
           <input
@@ -150,7 +138,7 @@ export function BrandDatabaseView({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any brand or model (famous or regular: Prius, Jeep, Tesla, RAV4...)"
+            placeholder="Search brand or model..."
           />
         </label>
       </div>
@@ -179,10 +167,10 @@ export function BrandDatabaseView({
           id="btn-toggle-brand-price-sort"
           className="btn-price-sort"
           onClick={() => setPriceOrder((o) => (o === 'desc' ? 'asc' : 'desc'))}
-          title="Toggle model price order"
+          title="Sort models by price"
         >
           {priceOrder === 'desc' ? <ArrowDownWideNarrow size={14} /> : <ArrowUpNarrowWide size={14} />}
-          <span>{priceOrder === 'desc' ? 'Price: High → Low' : 'Price: Low → High'}</span>
+          <span>{priceOrder === 'desc' ? 'High → Low' : 'Low → High'}</span>
         </button>
       </div>
 
@@ -211,7 +199,7 @@ export function BrandDatabaseView({
               className={`brand-card ${isHighlighted ? 'highlighted' : ''}`}
             >
               <div className="brand-card-top">
-                <BrandLogo brandId={brand.id} brandName={brand.englishName} size={46} />
+                <BrandLogo brandId={brand.id} brandName={brand.englishName} size={44} />
                 <div className="brand-names">
                   <div className="brand-title-row">
                     <div className="name-with-pron">
@@ -221,7 +209,7 @@ export function BrandDatabaseView({
                           type="button"
                           className="pron-pill"
                           onClick={() => speakCarName(brand.englishName)}
-                          title={`Listen to ${brand.englishName}`}
+                          title={`Pronounce ${brand.englishName}`}
                         >
                           <span>/{brandPron}/</span>
                           <Volume2 size={11} />
@@ -232,51 +220,38 @@ export function BrandDatabaseView({
                   </div>
                   <div className="brand-cantonese">
                     <span>{brand.cantoneseName}</span>
-                    <code>/{brand.jyutping}/</code>
+                    <div className="inline-nicknames">
+                      {brand.nicknames.slice(0, 2).map((n) => (
+                        <span key={n} className="nickname-tag">
+                          {n}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="nickname-row">
-                <span className="nickname-label">Nicknames</span>
-                {brand.nicknames.map((n) => (
-                  <span key={n} className="nickname-tag">
-                    {n}
-                  </span>
-                ))}
               </div>
 
               <div className="brand-meta-list">
                 <div className="brand-meta-item">
                   <MapPin size={13} />
                   <span>
-                    <strong>From:</strong> {brand.originCountry} · {brand.headquarters}
-                  </span>
-                </div>
-                <div className="brand-meta-item">
-                  <Calendar size={13} />
-                  <span>
-                    <strong>Founded:</strong> {brand.foundedYear} · {brand.parentGroup}
+                    {brand.originCountry} · {brand.foundedYear}
                   </span>
                 </div>
                 <div className="brand-meta-item">
                   <Factory size={13} />
-                  <span>
-                    <strong>Made In:</strong> {brand.mainFactories.join(' · ')}
-                  </span>
+                  <span>{brand.mainFactories.slice(0, 2).join(' · ')}</span>
                 </div>
               </div>
 
-              <p className="brand-reputation">{brand.hkReputation}</p>
-
-              {/* Full Model Lineup Sorted by Price (High -> Low) with 3D Preview for EVERY Model */}
+              {/* Full Model Lineup Sorted by Price with 3D Preview for EVERY Model */}
               {modelsToDisplay.length > 0 && (
                 <div className="brand-models-list">
                   <div className="brand-models-header">
                     <span>
                       {isSearching && !matchedByBrand && !isExpanded
-                        ? `Matched Model${modelsToDisplay.length > 1 ? 's' : ''} (${modelsToDisplay.length})`
-                        : `All ${brand.englishName} Models (${brand.allModels.length}) · ${priceOrder === 'desc' ? 'High → Low' : 'Low → High'}`}
+                        ? `${modelsToDisplay.length} Match${modelsToDisplay.length > 1 ? 'es' : ''}`
+                        : `${brand.allModels.length} Models`}
                     </span>
                     {isSearching && !matchedByBrand && brand.allModels.length > matchedModels.length && (
                       <button
@@ -284,7 +259,7 @@ export function BrandDatabaseView({
                         className="btn-inline-expand"
                         onClick={() => toggleExpand(brand.id)}
                       >
-                        {isExpanded ? 'Matched only' : `All ${brand.allModels.length}`}
+                        {isExpanded ? 'Matched' : `All ${brand.allModels.length}`}
                       </button>
                     )}
                   </div>
@@ -317,7 +292,7 @@ export function BrandDatabaseView({
                                 type="button"
                                 className="btn-model-3d"
                                 onClick={() => setPreview3D({ brand, model: m })}
-                                title={`View ${brand.englishName} ${m.name} in 3D`}
+                                title={`3D ${brand.englishName} ${m.name}`}
                               >
                                 <Box size={11} />
                                 <span>3D</span>
@@ -350,9 +325,7 @@ export function BrandDatabaseView({
                     onClick={() => toggleExpand(brand.id)}
                   >
                     <span>
-                      {isExpanded
-                        ? 'Hide Models'
-                        : `All ${brand.allModels.length} ${brand.englishName} Models`}
+                      {isExpanded ? 'Hide' : `${brand.allModels.length} Models`}
                     </span>
                     {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                   </button>
@@ -437,6 +410,8 @@ export function BrandDatabaseView({
               color={preview3D.model.color}
               carName={`${preview3D.brand.englishName} ${preview3D.model.name}`}
               cantoneseName={preview3D.model.cantonese ?? ''}
+              brandId={preview3D.brand.id}
+              modelId={preview3D.model.carId ?? preview3D.model.name}
               turningRadiusM={5.6}
               swatches={makeDefaultSwatches(preview3D.model.color)}
               compact

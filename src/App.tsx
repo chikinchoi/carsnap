@@ -139,8 +139,7 @@ export function App() {
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <span>CarSnap · Three.js 3D Showroom & Cloudflare Workers AI</span>
-          <span>HKD prices are market estimates including Hong Kong First Registration Tax</span>
+          <span>CarSnap</span>
         </div>
       </footer>
     </div>

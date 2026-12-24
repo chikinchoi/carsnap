@@ -248,15 +248,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
 
   return (
     <section className="spotter-section" aria-label="AI Car Spotter">
-      <div className="spotter-header">
-        <div>
-          <h1 className="section-heading">AI Spotter</h1>
-          <p className="section-sub">
-            Take or import a car photo to get its brand, model, HKD price, rarity, origin, and manufacturing country.
-          </p>
-        </div>
-      </div>
-
       <input
         ref={fileInputRef}
         id="input-upload-car-photo"
@@ -290,7 +281,7 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
                 className="btn-shutter"
                 onClick={captureFromWebcam}
               >
-                <Camera size={18} /> Capture & Identify
+                <Camera size={18} /> Capture
               </button>
             </div>
           </div>
@@ -333,9 +324,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               <span>Import Photo</span>
             </button>
           </div>
-          <p className="dropzone-hint">
-            Drag & drop a photo here, or try a sample:
-          </p>
           <div className="sample-chips">
             {SAMPLE_PROMPTS.map((s) => (
               <button
@@ -347,7 +335,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               >
                 <Sparkles size={12} />
                 <span>{s.label}</span>
-                <span className="sample-tag">{s.tag}</span>
               </button>
             ))}
           </div>
@@ -360,7 +347,7 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
             {isAnalyzing && (
               <div className="analyzing-overlay">
                 <RefreshCw size={22} className="spin" />
-                <span>Identifying car…</span>
+                <span>Identifying…</span>
               </div>
             )}
           </div>
@@ -371,7 +358,7 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
         <div className="spotter-alert" role="alert">
           <AlertCircle size={18} />
           <div>
-            <strong>AI Vision Notice</strong>
+            <strong>AI Notice</strong>
             <p>{apiError}</p>
           </div>
         </div>
@@ -385,11 +372,7 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
                 <span className={`rarity-pill ${rarityBadgeClass(result.rarityTier)}`}>
                   {result.rarityTier}
                 </span>
-                <span className="confidence-pill">
-                  {result.source === 'workers-ai'
-                    ? `Workers AI · ${result.confidence}% match`
-                    : `Sample · ${result.confidence}%`}
-                </span>
+                <span className="confidence-pill">{result.confidence}%</span>
               </div>
 
               <div className="result-brand-heading">
@@ -400,13 +383,12 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               </div>
 
               <p className="result-cantonese">
-                {result.brandCantonese} · {result.modelCantonese} ({result.generationYear})
+                {result.brandCantonese} · {result.modelCantonese}
               </p>
 
               {result.nicknames.length > 0 && (
                 <div className="nickname-row">
-                  <span className="nickname-label">Nicknames</span>
-                  {result.nicknames.map((nick) => (
+                  {result.nicknames.slice(0, 3).map((nick) => (
                     <span key={nick} className="nickname-tag">
                       {nick}
                     </span>
@@ -422,59 +404,44 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
                 onClick={() => onOpenCarInDb(result.matchedCarId!)}
               >
                 <BookOpen size={15} />
-                <span>Open Full Profile</span>
+                <span>Profile</span>
               </button>
             )}
           </div>
 
-          <div className="result-metrics-grid">
-            <div className="metric-box">
-              <div className="metric-head">
-                <Coins size={15} />
-                <span>Price (HKD)</span>
-              </div>
-              <div className="metric-value">{result.priceHKD}</div>
-              <p className="metric-desc">{result.priceDetail}</p>
+          <div className="compact-facts-grid">
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <Coins size={12} /> Price
+              </span>
+              <strong className="mono-price">{result.priceHKD}</strong>
             </div>
 
-            <div className="metric-box">
-              <div className="metric-head">
-                <Gem size={15} />
-                <span>Rarity ({result.rarityScore}/100)</span>
-              </div>
-              <div className="rarity-bar-track">
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <Gem size={12} /> {result.rarityTier} · {result.rarityScore}
+              </span>
+              <div className="rarity-bar-track compact-bar">
                 <div
                   className="rarity-bar-fill"
                   style={{ width: `${Math.max(8, result.rarityScore)}%` }}
                 />
               </div>
-              <p className="metric-desc">{result.rarityNote}</p>
             </div>
 
-            <div className="metric-box">
-              <div className="metric-head">
-                <MapPin size={15} />
-                <span>Brand From</span>
-              </div>
-              <div className="metric-value">{result.brandOrigin}</div>
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <MapPin size={12} /> From
+              </span>
+              <strong>{result.brandOrigin}</strong>
             </div>
 
-            <div className="metric-box">
-              <div className="metric-head">
-                <Factory size={15} />
-                <span>Made In</span>
-              </div>
-              <div className="metric-value">{result.manufacturedIn}</div>
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <Factory size={12} /> Made
+              </span>
+              <strong>{result.manufacturedIn}</strong>
             </div>
-          </div>
-
-          <div className="result-story-row">
-            <p>{result.summary}</p>
-            {result.hkFunFact && (
-              <div className="hk-fun-callout">
-                <strong>Trivia:</strong> {result.hkFunFact}
-              </div>
-            )}
           </div>
 
           <div className="result-3d-wrap">
@@ -483,6 +450,8 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               color={result.suggestedColor}
               carName={`${result.brand} ${result.model}`}
               cantoneseName={result.modelCantonese}
+              brandId={result.brand.toLowerCase()}
+              modelId={result.matchedCarId ?? result.model}
               turningRadiusM={result.turningRadiusM}
               compact
             />
