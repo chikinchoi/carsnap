@@ -69,6 +69,10 @@ export interface BrandModelSummary {
   cantonese?: string;
   type: string;
   highlight: string;
+  priceHKD: string;
+  priceSortHKD: number; // HKD numeric reference for High -> Low sorting
+  bodyType: CarBodyType;
+  color: string;
   famous?: boolean;
   carId?: string;
 }

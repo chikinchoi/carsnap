@@ -11,11 +11,17 @@ import {
   ChevronDown,
   ChevronUp,
   Star,
+  Volume2,
   X,
 } from 'lucide-react';
 import { CarShowroom3D } from './CarShowroom3D';
 import { BrandLogo } from './BrandLogo';
 import { CAR_MODELS } from '../data/cars';
+import {
+  getBrandPronunciation,
+  getModelPronunciation,
+  speakCarName,
+} from '../data/pronunciations';
 import type { CarCategory, CarModel } from '../types';
 
 interface CarDatabaseViewProps {
@@ -122,17 +128,28 @@ export function CarDatabaseView({
 
         <article className="dossier-info-col dossier-ultra-compact">
           <div className="dossier-top-bar">
-            <button
-              type="button"
-              className="dossier-brand-pill"
-              onClick={() => onSelectBrand(selectedCar.brandId)}
-              title={`View ${selectedCar.brandEnglish} brand profile`}
-            >
-              <BrandLogo brandId={selectedCar.brandId} brandName={selectedCar.brandEnglish} size={22} />
-              <span>{selectedCar.brandEnglish}</span>
-              <span className="dossier-category-sep">·</span>
-              <span className="dossier-category">{selectedCar.category}</span>
-            </button>
+            <div className="dossier-brand-group">
+              <button
+                type="button"
+                className="dossier-brand-pill"
+                onClick={() => onSelectBrand(selectedCar.brandId)}
+                title={`View ${selectedCar.brandEnglish} brand profile`}
+              >
+                <BrandLogo brandId={selectedCar.brandId} brandName={selectedCar.brandEnglish} size={22} />
+                <span>{selectedCar.brandEnglish}</span>
+              </button>
+              {getBrandPronunciation(selectedCar.brandId) && (
+                <button
+                  type="button"
+                  className="pron-pill"
+                  onClick={() => speakCarName(selectedCar.brandEnglish)}
+                  title={`Pronounce ${selectedCar.brandEnglish}`}
+                >
+                  <span>/{getBrandPronunciation(selectedCar.brandId)}/</span>
+                  <Volume2 size={11} />
+                </button>
+              )}
+            </div>
 
             <button
               type="button"
@@ -145,7 +162,20 @@ export function CarDatabaseView({
             </button>
           </div>
 
-          <h1 className="dossier-title">{selectedCar.englishName}</h1>
+          <div className="name-with-pron">
+            <h1 className="dossier-title">{selectedCar.englishName}</h1>
+            {getModelPronunciation(selectedCar.englishName) && (
+              <button
+                type="button"
+                className="pron-pill"
+                onClick={() => speakCarName(selectedCar.englishName)}
+                title={`Listen to ${selectedCar.englishName}`}
+              >
+                <span>/{getModelPronunciation(selectedCar.englishName)}/</span>
+                <Volume2 size={11} />
+              </button>
+            )}
+          </div>
           <div className="dossier-cantonese-line">
             <span className="cantonese-name">{selectedCar.cantoneseName}</span>
             <div className="inline-nicknames">
