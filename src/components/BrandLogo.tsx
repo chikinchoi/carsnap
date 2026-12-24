@@ -32,6 +32,8 @@ function resolveBrandId(brandId?: string, brandName?: string): string {
   if (name.includes('bentley')) return 'bentley';
   if (name.includes('aston')) return 'aston-martin';
   if (name.includes('maserati')) return 'maserati';
+  if (name.includes('audi')) return 'audi';
+  if (name.includes('volkswagen') || name === 'vw') return 'volkswagen';
   return 'generic';
 }
 
@@ -312,6 +314,25 @@ export function BrandLogo({ brandId, brandName, size = 28, className = '' }: Bra
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+          </>
+        )}
+
+        {id === 'audi' && (
+          <>
+            <rect width="64" height="64" rx="14" fill="#17191E" />
+            <circle cx="16.5" cy="32" r="8.2" stroke="#E5E7EB" strokeWidth="2.4" />
+            <circle cx="26.8" cy="32" r="8.2" stroke="#E5E7EB" strokeWidth="2.4" />
+            <circle cx="37.2" cy="32" r="8.2" stroke="#E5E7EB" strokeWidth="2.4" />
+            <circle cx="47.5" cy="32" r="8.2" stroke="#E5E7EB" strokeWidth="2.4" />
+          </>
+        )}
+
+        {id === 'volkswagen' && (
+          <>
+            <rect width="64" height="64" rx="14" fill="#10274A" />
+            <circle cx="32" cy="32" r="21" stroke="#F8FAFC" strokeWidth="3" />
+            <path d="M21 17 L32 37 L43 17" stroke="#F8FAFC" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M16 25 L26 47 L32 36 L38 47 L48 25" stroke="#F8FAFC" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           </>
         )}
 

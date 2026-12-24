@@ -58,9 +58,19 @@ export interface CarModel {
   };
   defaultColor: string;
   swatches: PaintSwatch[];
+  whyFamous: string;
   story: string;
   hkTrivia: string[];
   tags: string[];
+}
+
+export interface BrandModelSummary {
+  name: string;
+  cantonese?: string;
+  type: string;
+  highlight: string;
+  famous?: boolean;
+  carId?: string;
 }
 
 export interface CarBrand {
@@ -80,6 +90,7 @@ export interface CarBrand {
   funFact: string;
   accentColor: string;
   monogram: string;
+  allModels: BrandModelSummary[];
 }
 
 export interface IdentificationResult {

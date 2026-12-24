@@ -17,5 +17,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["worker", "src/data/cars.ts", "src/data/brands.ts", "src/types.ts"]
+  "include": ["worker", "src/data/cars.ts", "src/data/brands.ts", "src/data/brandLineups.ts", "src/types.ts"]
 }

@@ -8,9 +8,9 @@ import {
   Gem,
   Gauge,
   Sparkles,
-  ArrowRight,
   ChevronDown,
   ChevronUp,
+  Star,
   X,
 } from 'lucide-react';
 import { CarShowroom3D } from './CarShowroom3D';
@@ -55,6 +55,7 @@ export function CarDatabaseView({
     [selectedCarId]
   );
 
+  // Famous Cars search strictly searches the curated Famous Cars collection
   const filteredCars = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = CAR_MODELS.filter((car) => {
@@ -72,6 +73,7 @@ export function CarDatabaseView({
         car.manufacturedIn.country,
         car.manufacturedIn.countryZh,
         car.manufacturedIn.plant,
+        car.whyFamous,
         ...car.tags,
       ]
         .join(' ')
@@ -103,15 +105,9 @@ export function CarDatabaseView({
     }
   };
 
-  // Keep a concise first sentence for quick street reading
-  const shortSummary = useMemo(() => {
-    const first = selectedCar.story.split(/(?<=\.)\s+/)[0];
-    return first || selectedCar.story;
-  }, [selectedCar.story]);
-
   return (
     <div className="db-layout">
-      {/* 3D Showroom + Compact Selected Car Details */}
+      {/* 3D Showroom + Ultra-Compact Selected Car Details */}
       <section ref={showroomRef} className="featured-dossier" aria-label="Featured 3D Car Showroom">
         <div className="dossier-3d-col">
           <CarShowroom3D
@@ -124,7 +120,7 @@ export function CarDatabaseView({
           />
         </div>
 
-        <article className="dossier-info-col dossier-compact">
+        <article className="dossier-info-col dossier-ultra-compact">
           <div className="dossier-top-bar">
             <button
               type="button"
@@ -132,7 +128,7 @@ export function CarDatabaseView({
               onClick={() => onSelectBrand(selectedCar.brandId)}
               title={`View ${selectedCar.brandEnglish} brand profile`}
             >
-              <BrandLogo brandId={selectedCar.brandId} brandName={selectedCar.brandEnglish} size={24} />
+              <BrandLogo brandId={selectedCar.brandId} brandName={selectedCar.brandEnglish} size={22} />
               <span>{selectedCar.brandEnglish}</span>
               <span className="dossier-category-sep">·</span>
               <span className="dossier-category">{selectedCar.category}</span>
@@ -144,7 +140,7 @@ export function CarDatabaseView({
               className="btn-surprise"
               onClick={handleRandomCar}
             >
-              <Shuffle size={13} />
+              <Shuffle size={12} />
               <span>Random Car</span>
             </button>
           </div>
@@ -161,11 +157,19 @@ export function CarDatabaseView({
             </div>
           </div>
 
-          {/* Compact Origin -> Made In */}
-          <div className="origin-compare-box">
-            <div className="origin-cell">
-              <span className="origin-kicker">
-                <MapPin size={12} /> Brand From
+          {/* Why it's so famous — crisp 1-liner */}
+          <div className="why-famous-box">
+            <Star size={13} />
+            <p>
+              <strong>Why it&apos;s famous:</strong> {selectedCar.whyFamous}
+            </p>
+          </div>
+
+          {/* Compact 2x2 Grid — stays 2 columns side-by-side even on iPhone! */}
+          <div className="compact-facts-grid">
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <MapPin size={11} /> Brand From
               </span>
               <strong>
                 {selectedCar.brandOrigin.flag} {selectedCar.brandOrigin.country}
@@ -173,53 +177,42 @@ export function CarDatabaseView({
               <small>{selectedCar.brandOrigin.city}</small>
             </div>
 
-            <div className="origin-arrow" aria-hidden="true">
-              <ArrowRight size={14} />
-            </div>
-
-            <div className="origin-cell">
-              <span className="origin-kicker">
-                <Factory size={12} /> Made In
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <Factory size={11} /> Made In
               </span>
               <strong>
                 {selectedCar.manufacturedIn.flag} {selectedCar.manufacturedIn.country}
               </strong>
-              <small>{selectedCar.manufacturedIn.plant}</small>
-            </div>
-          </div>
-
-          {/* Compact Price & Rarity Row */}
-          <div className="dossier-stats-pair">
-            <div className="stat-panel">
-              <div className="stat-head">
-                <Coins size={13} />
-                <span>Price (HKD)</span>
-              </div>
-              <div className="stat-primary">{selectedCar.priceHKD.newRange}</div>
-              <div className="stat-secondary">Used: {selectedCar.priceHKD.usedRange}</div>
+              <small>{selectedCar.manufacturedIn.plant.split(',')[0]}</small>
             </div>
 
-            <div className="stat-panel">
-              <div className="stat-head">
-                <Gem size={13} />
-                <span>
-                  {selectedCar.rarity.tier} · {selectedCar.rarity.score}/100
-                </span>
-              </div>
-              <div className="rarity-bar-track">
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <Coins size={11} /> Price (HKD)
+              </span>
+              <strong className="mono-price">{selectedCar.priceHKD.newRange.split('(')[0].trim()}</strong>
+              <small>Used: {selectedCar.priceHKD.usedRange.split(';')[0].trim()}</small>
+            </div>
+
+            <div className="compact-fact-cell">
+              <span className="compact-fact-label">
+                <Gem size={11} /> {selectedCar.rarity.tier} · {selectedCar.rarity.score}/100
+              </span>
+              <div className="rarity-bar-track compact-bar">
                 <div
                   className="rarity-bar-fill"
                   style={{ width: `${Math.max(8, selectedCar.rarity.score)}%` }}
                 />
               </div>
-              <div className="stat-secondary">{selectedCar.rarity.tierZh}</div>
+              <small>{selectedCar.rarity.tierZh}</small>
             </div>
           </div>
 
-          {/* Compact 0-100 km/h + Quick Toggle for Trivia */}
-          <div className="single-spec-bar">
+          {/* Single slim bottom bar: 0-100 km/h + collapsible More Trivia */}
+          <div className="single-spec-bar compact-spec-bar">
             <div className="single-spec-item">
-              <Gauge size={14} />
+              <Gauge size={13} />
               <span className="single-spec-label">0–100 km/h</span>
               <strong>{selectedCar.specs.zeroToHundred}</strong>
             </div>
@@ -229,13 +222,11 @@ export function CarDatabaseView({
               className="btn-trivia-toggle"
               onClick={() => setShowTrivia((v) => !v)}
             >
-              <Sparkles size={13} />
+              <Sparkles size={12} />
               <span>{showTrivia ? 'Hide Trivia' : 'More Trivia'}</span>
-              {showTrivia ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              {showTrivia ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
             </button>
           </div>
-
-          <p className="dossier-story dossier-story-short">{shortSummary}</p>
 
           {showTrivia && (
             <div className="trivia-block">
@@ -250,7 +241,7 @@ export function CarDatabaseView({
         </article>
       </section>
 
-      {/* Search, Filter & Full Database Grid */}
+      {/* Search, Filter & Full Famous Cars Grid */}
       <section className="catalog-section" aria-label="Famous Cars Database">
         <div className="catalog-header">
           <div>
@@ -265,7 +256,7 @@ export function CarDatabaseView({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search Tesla, Bentley, Rolls-Royce, 波子..."
+                placeholder="Search famous cars (Tesla, Bentley, 波子)..."
               />
             </label>
 
@@ -360,7 +351,7 @@ export function CarDatabaseView({
 
         {filteredCars.length === 0 && (
           <div className="empty-state">
-            <p>No cars matched &ldquo;{query}&rdquo;. Try searching &ldquo;Tesla&rdquo;, &ldquo;Bentley&rdquo;, &ldquo;Rolls-Royce&rdquo;, or &ldquo;波子&rdquo;.</p>
+            <p>No famous cars matched &ldquo;{query}&rdquo;. Try the Brands tab to search everyday &amp; regular models too.</p>
             <button
               type="button"
               className="btn-secondary"

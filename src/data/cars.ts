@@ -1,6 +1,6 @@
 import type { CarModel } from '../types';
 
-export const CAR_MODELS: CarModel[] = [
+const RAW_CARS: Array<Omit<CarModel, 'whyFamous'>> = [
   {
     id: 'toyota-crown-comfort-taxi',
     brandId: 'toyota',
@@ -2091,3 +2091,53 @@ export const CAR_MODELS: CarModel[] = [
     tags: ['Supercar', 'Maserati', 'Italian', 'Butterfly Doors'],
   },
 ];
+
+const WHY_FAMOUS: Record<string, string> = {
+  'toyota-crown-comfort-taxi': 'Hong Kong\'s #1 street icon — over 18,000 red/green/blue taxis that routinely run 1,000,000+ km.',
+  'toyota-alphard': 'Hong Kong\'s ultimate celebrity & tycoon "保姆車" with first-class reclining captain chairs.',
+  'lexus-lm-500h': 'The HK$2M+ billionaire MPV featuring a 48-inch cinema screen, fridge & full privacy wall.',
+  'toyota-hiace': 'The commercial diesel van that built Hong Kong — famous for 15% van tax & wild lowered street builds.',
+  'nissan-gtr-r35': 'Nicknamed "東瀛戰神" — stunned Europe by beating supercars 3× its price around the Nürburgring.',
+  'nissan-skyline-r34': 'The holy grail of 90s JDM icons (Fast & Furious + Gran Turismo), now worth HK$1.3M–$3.8M+.',
+  'toyota-ae86': 'Immortalized as Takumi\'s "藤原豆腐店" drift car in Initial D and its iconic 2005 Hong Kong film.',
+  'toyota-gr-supra': 'Carries the legendary "牛魔王" name — uniquely blending a Japanese badge, BMW engine & Austrian factory.',
+  'honda-civic-type-r': 'Holds the front-wheel-drive Nürburgring lap record with its iconic red Honda badge ("紅章") & manual gearbox.',
+  'honda-nsx-na1': 'Tuned by F1 legend Ayrton Senna — proved a reliable Japanese mid-engine supercar could rival Ferrari.',
+  'subaru-wrx-sti': 'World Rally Championship blue-and-gold legend famous in HK for its deep boxer rumble & "掃把佬" nickname.',
+  'mitsubishi-evo-ix': 'Rally-bred turbo giant-slayer ("露筍") made famous by Jackie Chan films and HK mountain drives.',
+  'mazda-rx7-fd3s': 'One of Japan\'s prettiest coupes, powered by a unique 8,000 RPM twin-rotor Wankel engine from Initial D.',
+  'mazda-mx5': 'Guinness World Record best-selling 2-seat roadster — pure open-top driving fun at an accessible price.',
+  'suzuki-jimny': 'A real boxy 4x4 shrunk to HK parking-space size, nicknamed "細G" for looking like a mini G-Class.',
+  'porsche-911-gt3': 'The world\'s benchmark driver\'s car — revving to 9,000 RPM without turbos, and a Sunday staple at Shek O.',
+  'ferrari-296-gtb': 'Packs 819 hp from a screaming hybrid V6 while gliding silently out of Mid-Levels garages in EV mode.',
+  'lamborghini-revuelto': 'Lamborghini\'s 1,001 hp V12 "大牛" flagship with scissor doors that stop traffic on Canton Road.',
+  'lamborghini-huracan': 'The iconic naturally aspirated V10 "小牛" — nimble enough for HK roads with an unmistakable V10 howl.',
+  'mclaren-720s': 'Built around an F1-style carbon fiber tub with soaring butterfly doors ("蝴蝶門") and 700+ hp.',
+  'pagani-zonda': 'Hand-built rolling Italian art (~40 cars/year) with one of the world\'s biggest collector bases right in Hong Kong.',
+  'mercedes-g63': 'Originally a 1979 military 4x4, now HK\'s ultimate boxy status symbol ("大G") with vault-like door clacks.',
+  'mercedes-s-class': 'For 50 years in Hong Kong, "揸大苯" (S-Class) has been the classic symbol of executive business success.',
+  'rolls-royce-phantom': 'The Peninsula Hotel\'s world-famous "Peninsula Green" fleet car — the pinnacle of chauffeur luxury.',
+  'bmw-m3-g80': 'Famous for its bold "大鼻孔" vertical grille and supercar-beating 3.5s speed inside a 4-door family sedan.',
+  'land-rover-defender': 'Reinvented a 1948 British 4x4 icon with 900 mm flood-wading depth — hugely popular in Sai Kung & Repulse Bay.',
+  'mini-cooper-s': 'Go-kart city handling, Union Jack taillights & tiny footprint tailor-made for tight Mid-Levels alleys.',
+  'tesla-model-3': 'The sleek electric sedan that sparked Hong Kong\'s EV boom under the One-for-One tax scheme.',
+  'tesla-model-y': 'Hong Kong\'s #1 best-selling car overall — panoramic glass roof, zero petrol bills & huge family space.',
+  'tesla-model-s': 'Tesla\'s flagship fastback that shocked supercars with 1,020 hp Plaid 2.1-second acceleration.',
+  'tesla-model-x': 'Instantly recognizable anywhere for its spaceship-like upward-opening Falcon Wing rear doors ("鷹翼門").',
+  'tesla-cybertruck': 'Bulletproof unpainted stainless-steel origami truck that draws huge crowds wherever it appears.',
+  'byd-seal': 'Shenzhen-engineered EV shockwave delivering 3.8s supercar speed & Blade Battery tech at family-car prices.',
+  'honda-jazz': 'Hong Kong\'s #1 recommended P-plate first car — tiny outside, shockingly spacious "Magic Seats" inside.',
+  'toyota-corolla': 'The best-selling car nameplate in human history — HK\'s indestructible "錢七" & driving-school legend.',
+  'jeep-wrangler': 'Direct descendant of the 1941 Willys 4x4 — famous for its 7-slot grille & removable doors and roof.',
+  'bentley-continental-gt': 'Hand-crafted British luxury grand tourer with a 3-sided rotating wood/gauge dashboard & 771 hp.',
+  'bentley-bentayga': 'Pioneered the ultra-luxury SUV boom with diamond-quilted Crewe craftsmanship & effortless V8 speed.',
+  'rolls-royce-cullinan': 'Named after the world\'s largest diamond — the HK$8M+ V12 SUV king of Central & Repulse Bay.',
+  'rolls-royce-spectre': 'Rolls-Royce\'s first-ever 100% electric flagship coupe with 4,796 illuminated stars across its doors.',
+  'aston-martin-db12': 'James Bond\'s legendary British "007戰車" marque — sculpted elegance with 12° upward swan-wing doors.',
+  'maserati-mc20': 'Maserati\'s carbon-tub butterfly-door supercar with a giant Neptune Trident carved into its engine glass.',
+};
+
+export const CAR_MODELS: CarModel[] = RAW_CARS.map((car) => ({
+  ...car,
+  whyFamous: WHY_FAMOUS[car.id] ?? car.story,
+}));

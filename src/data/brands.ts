@@ -1,6 +1,7 @@
 import type { CarBrand } from '../types';
+import { BRAND_LINEUPS } from './brandLineups';
 
-export const CAR_BRANDS: CarBrand[] = [
+const RAW_BRANDS: Array<Omit<CarBrand, 'allModels'>> = [
   {
     id: 'toyota',
     englishName: 'Toyota',
@@ -433,4 +434,45 @@ export const CAR_BRANDS: CarBrand[] = [
     accentColor: '#162C5B',
     monogram: 'MS',
   },
+  {
+    id: 'audi',
+    englishName: 'Audi',
+    cantoneseName: '奧迪',
+    jyutping: 'ou3 dik6',
+    nicknames: ['四環', '燈廠'],
+    originCountry: 'Germany',
+    originCountryZh: '德國',
+    originFlag: '🇩🇪',
+    headquarters: 'Ingolstadt, Bavaria, Germany',
+    foundedYear: 1909,
+    parentGroup: 'Volkswagen Group',
+    mainFactories: ['Ingolstadt, Germany', 'Neckarsulm, Germany', 'Győr, Hungary'],
+    hkReputation: 'Famous for its four interlocking rings ("四環"), Quattro all-wheel-drive grip, and ultra-crisp animated LED headlights (nicknamed "燈廠" — the Lighting Factory).',
+    funFact: 'The four rings represent the 1932 merger of four German automakers: Audi, DKW, Horch, and Wanderer.',
+    accentColor: '#3B4252',
+    monogram: 'AU',
+  },
+  {
+    id: 'volkswagen',
+    englishName: 'Volkswagen',
+    cantoneseName: '福士 / 大眾',
+    jyutping: 'fuk1 si6',
+    nicknames: ['VW', '鋼炮世家', '人民之車'],
+    originCountry: 'Germany',
+    originCountryZh: '德國',
+    originFlag: '🇩🇪',
+    headquarters: 'Wolfsburg, Germany',
+    foundedYear: 1937,
+    parentGroup: 'Volkswagen Group',
+    mainFactories: ['Wolfsburg, Germany', 'Zwickau, Germany', 'Puebla, Mexico'],
+    hkReputation: 'Called "福士" in Hong Kong (vs "大眾" in Mainland). Huge cult following for the Golf GTI and Golf R hot hatches — and the parent group owns Porsche, Bentley, Lamborghini & Audi!',
+    funFact: 'Volkswagen literally translates to "People\'s Car" in German — and the original VW Beetle sold over 21 million units.',
+    accentColor: '#004691',
+    monogram: 'VW',
+  },
 ];
+
+export const CAR_BRANDS: CarBrand[] = RAW_BRANDS.map((brand) => ({
+  ...brand,
+  allModels: BRAND_LINEUPS[brand.id] ?? [],
+}));

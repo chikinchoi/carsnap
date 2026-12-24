@@ -1588,32 +1588,123 @@ select {
   display: block;
 }
 
-.dossier-compact {
-  padding: 1.05rem 1.2rem;
+.dossier-ultra-compact {
+  padding: 0.95rem 1.1rem;
+}
+
+.dossier-ultra-compact .dossier-top-bar {
+  margin-bottom: 0.45rem;
+}
+
+.dossier-ultra-compact .dossier-title {
+  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+}
+
+.dossier-ultra-compact .dossier-cantonese-line {
+  margin: 0.25rem 0 0.6rem;
+  gap: 0.45rem;
 }
 
 .inline-nicknames {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   flex-wrap: wrap;
 }
 
-.dossier-story-short {
+.why-famous-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: rgba(201, 165, 102, 0.1);
+  border-left: 2.5px solid var(--accent-brass);
+  margin-bottom: 0.65rem;
+}
+
+.why-famous-box svg {
+  flex-shrink: 0;
+  margin-top: 0.18rem;
+  color: var(--accent-brass);
+}
+
+.why-famous-box p {
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: 0.81rem;
+  line-height: 1.42;
+  color: var(--text-primary);
+}
+
+.why-famous-box strong {
+  color: var(--accent-brass);
+}
+
+/* Compact 2x2 facts grid — stays 2 columns side-by-side even on iPhone */
+.compact-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.compact-fact-cell {
+  background: var(--bg-paper-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.55rem 0.68rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.compact-fact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.compact-fact-cell strong {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.compact-fact-cell strong.mono-price {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.compact-fact-cell small {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-bar {
+  margin: 0.25rem 0 0.15rem;
+  height: 6px;
+}
+
+.compact-spec-bar {
+  padding: 0.5rem 0.72rem;
+  margin-bottom: 0;
 }
 
 .btn-trivia-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
+  gap: 0.3rem;
   background: transparent;
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
-  padding: 0.26rem 0.6rem;
-  font-size: 0.75rem;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.73rem;
   font-weight: 600;
   color: var(--accent-brass);
   cursor: pointer;
@@ -1624,9 +1715,187 @@ select {
   background: rgba(201, 165, 102, 0.08);
 }
 
-.dossier-compact .trivia-block {
-  margin-top: 0.7rem;
+.dossier-ultra-compact .trivia-block {
+  margin-top: 0.6rem;
   margin-bottom: 0;
+}
+
+/* Country Flag Filter Pills */
+.flag-filter-row {
+  gap: 0.45rem;
+}
+
+.flag-pill {
+  padding: 0.36rem 0.72rem;
+  min-width: 44px;
+  justify-content: center;
+}
+
+.flag-emoji {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.flag-all-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Brand Full Model Lineup List */
+.brand-models-list {
+  background: var(--bg-paper-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.72rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.brand-models-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-brass);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-inline-expand {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.brand-model-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.brand-model-row {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.brand-model-row:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.brand-model-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-model-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+}
+
+.brand-model-name-wrap strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.brand-model-zh {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.brand-model-type {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+}
+
+.brand-model-famous {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(217, 56, 41, 0.2);
+  color: #ff9c8f;
+}
+
+.btn-model-3d {
+  flex-shrink: 0;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--accent-brass);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-model-3d:hover {
+  border-color: var(--accent-brass);
+}
+
+.brand-model-highlight {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.brand-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-expand-models {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.56rem 0.8rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-expand-models:hover {
+  border-color: var(--accent-brass);
+}
+
+.brand-card-actions .btn-browse-brand {
+  margin-top: 0;
+  padding: 0.56rem 0.78rem;
+  gap: 0.35rem;
 }
 
 .search-field-wide {
