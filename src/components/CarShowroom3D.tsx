@@ -754,8 +754,8 @@ export function CarShowroom3D({
     scene.background = new THREE.Color(nightMoodRef.current ? 0x101215 : 0xe8e4dc);
     scene.fog = new THREE.FogExp2(nightMoodRef.current ? 0x101215 : 0xe8e4dc, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 120);
-    camera.position.set(4.8, 2.25, 5.2);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
+    camera.position.set(7.4, 3.25, 7.8);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -777,9 +777,9 @@ export function CarShowroom3D({
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
-    controls.minDistance = 3.2;
-    controls.maxDistance = 24;
-    controls.target.set(0, 0.7, 0);
+    controls.minDistance = 4.2;
+    controls.maxDistance = 26;
+    controls.target.set(0, 1.15, 0);
     controlsRef.current = controls;
 
     // Studio Lighting
@@ -858,14 +858,26 @@ export function CarShowroom3D({
       turntableGroup.add(tick);
     }
 
-    // Overhead studio softbox ring
+    // Overhead studio softbox ring fixture (framed clearly above the car)
+    const overheadHousing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.05, 0.085, 14, 72),
+      new THREE.MeshStandardMaterial({ color: 0x20232a, roughness: 0.4, metalness: 0.7 })
+    );
+    overheadHousing.rotation.x = Math.PI / 2;
+    overheadHousing.position.y = 3.28;
+    turntableGroup.add(overheadHousing);
+
     const overheadRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.9, 0.045, 12, 64),
+      new THREE.TorusGeometry(3.02, 0.042, 12, 72),
       new THREE.MeshBasicMaterial({ color: 0xfff8ee })
     );
     overheadRing.rotation.x = Math.PI / 2;
-    overheadRing.position.y = 4.6;
+    overheadRing.position.y = 3.22;
     turntableGroup.add(overheadRing);
+
+    const overheadSpot = new THREE.SpotLight(0xfff7ea, 14, 14, Math.PI / 2.6, 0.65, 1.2);
+    overheadSpot.position.set(0, 3.2, 0);
+    turntableGroup.add(overheadSpot);
 
     // 2. Turning Circle Skidpad Group (shown in 'turning-circle' mode)
     const trackGroup = new THREE.Group();
@@ -974,8 +986,8 @@ export function CarShowroom3D({
         } else {
           turntableGroup.visible = true;
           trackGroup.visible = false;
-          camera.position.set(4.8, 2.25, 5.2);
-          controls.target.set(0, 0.72, 0);
+          camera.position.set(7.4, 3.25, 7.8);
+          controls.target.set(0, 1.15, 0);
         }
       }
 
@@ -1058,8 +1070,8 @@ export function CarShowroom3D({
       cameraRef.current.position.set(0, 9.8, 11.4);
       controlsRef.current.target.set(0, 0.3, 0);
     } else {
-      cameraRef.current.position.set(4.8, 2.25, 5.2);
-      controlsRef.current.target.set(0, 0.72, 0);
+      cameraRef.current.position.set(7.4, 3.25, 7.8);
+      controlsRef.current.target.set(0, 1.15, 0);
     }
     controlsRef.current.update();
   };

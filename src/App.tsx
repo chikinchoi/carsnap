@@ -64,11 +64,8 @@ export function App() {
               setBrandFilterId(null);
             }}
           >
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-                <circle cx="16" cy="16" r="11" stroke="#fff" strokeWidth="2.4" strokeDasharray="48 16" strokeLinecap="round" />
-                <circle cx="16" cy="16" r="4" fill="#fff" />
-              </svg>
+            <span className="brand-mark brand-mark-img" aria-hidden="true">
+              <img src="/icon-192.png" alt="" width="38" height="38" />
             </span>
             <span className="brand-wordmark">
               <strong>CarSnap</strong>
@@ -135,6 +132,7 @@ export function App() {
           <BrandDatabaseView
             highlightedBrandId={highlightedBrandId}
             onBrowseBrandCars={handleBrowseBrandCars}
+            onOpenCar={handleOpenCarInDb}
           />
         )}
       </main>

@@ -28,6 +28,7 @@ function resolveBrandId(brandId?: string, brandName?: string): string {
   if (name.includes('mini')) return 'mini';
   if (name.includes('tesla')) return 'tesla';
   if (name.includes('byd')) return 'byd';
+  if (name.includes('jeep') || name.includes('wrangler')) return 'jeep';
   return 'generic';
 }
 
@@ -256,6 +257,20 @@ export function BrandLogo({ brandId, brandName, size = 28, className = '' }: Bra
             <rect width="64" height="64" rx="14" fill="#152030" />
             <text x="32" y="38" textAnchor="middle" fill="#F8FAFC" fontSize="17" fontWeight="900" fontFamily="sans-serif" letterSpacing="2">
               BYD
+            </text>
+          </>
+        )}
+
+        {id === 'jeep' && (
+          <>
+            <rect width="64" height="64" rx="14" fill="#2A3524" />
+            <circle cx="13.5" cy="30" r="5" stroke="#F1F5F9" strokeWidth="2.4" />
+            <circle cx="50.5" cy="30" r="5" stroke="#F1F5F9" strokeWidth="2.4" />
+            {[22, 25.3, 28.6, 32, 35.4, 38.7, 42].map((x) => (
+              <rect key={x} x={x - 1} y="22" width="2" height="16" rx="1" fill="#F1F5F9" />
+            ))}
+            <text x="32" y="51" textAnchor="middle" fill="#F1F5F9" fontSize="11" fontWeight="900" fontFamily="sans-serif" letterSpacing="1.2">
+              Jeep
             </text>
           </>
         )}

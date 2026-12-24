@@ -1,43 +1,76 @@
 import { useMemo, useState } from 'react';
-import { Search, MapPin, Factory, Calendar, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Search, MapPin, Factory, Calendar, ArrowUpRight, Sparkles, Tag } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { CAR_BRANDS } from '../data/brands';
 import { CAR_MODELS } from '../data/cars';
+import type { CarBrand, CarModel } from '../types';
 
 interface BrandDatabaseViewProps {
   highlightedBrandId: string | null;
   onBrowseBrandCars: (brandId: string) => void;
+  onOpenCar: (carId: string) => void;
 }
 
 const COUNTRIES = ['All', 'Japan', 'Germany', 'Italy', 'United Kingdom', 'United States', 'China'];
 
+interface BrandSearchMatch {
+  brand: CarBrand;
+  brandModels: CarModel[];
+  matchedModels: CarModel[];
+  matchedByBrand: boolean;
+}
+
 export function BrandDatabaseView({
   highlightedBrandId,
   onBrowseBrandCars,
+  onOpenCar,
 }: BrandDatabaseViewProps) {
   const [query, setQuery] = useState('');
   const [country, setCountry] = useState('All');
 
-  const filteredBrands = useMemo(() => {
+  const results: BrandSearchMatch[] = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CAR_BRANDS.filter((b) => {
-      if (country !== 'All' && b.originCountry !== country) return false;
-      if (!q) return true;
-      const haystack = [
-        b.englishName,
-        b.cantoneseName,
-        b.jyutping,
-        ...b.nicknames,
-        b.originCountry,
-        b.originCountryZh,
-        b.headquarters,
-        ...b.mainFactories,
-        b.hkReputation,
+    return CAR_BRANDS.map((brand) => {
+      const brandModels = CAR_MODELS.filter((m) => m.brandId === brand.id);
+      if (country !== 'All' && brand.originCountry !== country) return null;
+      if (!q) {
+        return { brand, brandModels, matchedModels: [], matchedByBrand: true };
+      }
+
+      const brandHaystack = [
+        brand.englishName,
+        brand.cantoneseName,
+        brand.jyutping,
+        ...brand.nicknames,
+        brand.originCountry,
+        brand.originCountryZh,
+        brand.headquarters,
+        ...brand.mainFactories,
+        brand.hkReputation,
       ]
         .join(' ')
         .toLowerCase();
-      return haystack.includes(q);
-    });
+
+      const matchedByBrand = brandHaystack.includes(q);
+      const matchedModels = brandModels.filter((m) => {
+        const modelHaystack = [
+          m.englishName,
+          m.cantoneseName,
+          m.jyutping,
+          ...m.nicknames,
+          m.category,
+          m.manufacturedIn.country,
+          m.manufacturedIn.plant,
+          ...m.tags,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return modelHaystack.includes(q);
+      });
+
+      if (!matchedByBrand && matchedModels.length === 0) return null;
+      return { brand, brandModels, matchedModels, matchedByBrand };
+    }).filter((item): item is BrandSearchMatch => item !== null);
   }, [query, country]);
 
   return (
@@ -47,14 +80,14 @@ export function BrandDatabaseView({
           <h1 className="section-heading">Car Brands ({CAR_BRANDS.length})</h1>
         </div>
 
-        <label className="search-field" htmlFor="input-search-brands">
+        <label className="search-field search-field-wide" htmlFor="input-search-brands">
           <Search size={16} />
           <input
             id="input-search-brands"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 波子, 平治, 掃把佬, Italy..."
+            placeholder="Search brand or model (e.g. Jeep, Wrangler, 911, Alphard, 波子)..."
           />
         </label>
       </div>
@@ -73,8 +106,8 @@ export function BrandDatabaseView({
       </div>
 
       <div className="brands-grid">
-        {filteredBrands.map((brand) => {
-          const modelCount = CAR_MODELS.filter((m) => m.brandId === brand.id).length;
+        {results.map(({ brand, brandModels, matchedModels }) => {
+          const modelCount = brandModels.length;
           const isHighlighted = highlightedBrandId === brand.id;
           return (
             <article
@@ -95,6 +128,26 @@ export function BrandDatabaseView({
                   </div>
                 </div>
               </div>
+
+              {query.trim() && matchedModels.length > 0 && (
+                <div className="matched-models-strip">
+                  <span className="matched-models-label">
+                    <Tag size={12} /> Matched model{matchedModels.length > 1 ? 's' : ''}:
+                  </span>
+                  <div className="matched-models-links">
+                    {matchedModels.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className="matched-model-chip"
+                        onClick={() => onOpenCar(m.id)}
+                      >
+                        {m.englishName} →
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="nickname-row">
                 <span className="nickname-label">Nicknames</span>
@@ -149,6 +202,22 @@ export function BrandDatabaseView({
           );
         })}
       </div>
+
+      {results.length === 0 && (
+        <div className="empty-state">
+          <p>No brands or models matched &ldquo;{query}&rdquo;. Try &ldquo;Jeep&rdquo;, &ldquo;Wrangler&rdquo;, &ldquo;911&rdquo;, or &ldquo;Alphard&rdquo;.</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setQuery('');
+              setCountry('All');
+            }}
+          >
+            Reset Search
+          </button>
+        </div>
+      )}
     </section>
   );
 }
