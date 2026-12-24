@@ -29,6 +29,9 @@ function resolveBrandId(brandId?: string, brandName?: string): string {
   if (name.includes('tesla')) return 'tesla';
   if (name.includes('byd')) return 'byd';
   if (name.includes('jeep') || name.includes('wrangler')) return 'jeep';
+  if (name.includes('bentley')) return 'bentley';
+  if (name.includes('aston')) return 'aston-martin';
+  if (name.includes('maserati')) return 'maserati';
   return 'generic';
 }
 
@@ -272,6 +275,43 @@ export function BrandLogo({ brandId, brandName, size = 28, className = '' }: Bra
             <text x="32" y="51" textAnchor="middle" fill="#F1F5F9" fontSize="11" fontWeight="900" fontFamily="sans-serif" letterSpacing="1.2">
               Jeep
             </text>
+          </>
+        )}
+
+        {id === 'bentley' && (
+          <>
+            <rect width="64" height="64" rx="14" fill="#16211D" />
+            <path d="M7 25 L22 25 L20 30 L10 30 M11 33 L21 33 L20 37 L14 37" stroke="#E5E7EB" strokeWidth="2.3" strokeLinecap="round" />
+            <path d="M57 25 L42 25 L44 30 L54 30 M53 33 L43 33 L44 37 L50 37" stroke="#E5E7EB" strokeWidth="2.3" strokeLinecap="round" />
+            <ellipse cx="32" cy="32" rx="11" ry="13" fill="#111317" stroke="#E5E7EB" strokeWidth="2.6" />
+            <text x="32" y="38" textAnchor="middle" fill="#F8FAFC" fontSize="16" fontWeight="800" fontFamily="serif">
+              B
+            </text>
+          </>
+        )}
+
+        {id === 'aston-martin' && (
+          <>
+            <rect width="64" height="64" rx="14" fill="#0F2A24" />
+            <path d="M6 27 H58 L52 38 H12 Z" fill="#E5E7EB" />
+            <path d="M10 30 H54 M12 34 H52" stroke="#0F2A24" strokeWidth="1.6" />
+            <rect x="20" y="27" width="24" height="5" fill="#0E5A44" />
+            <text x="32" y="31.2" textAnchor="middle" fill="#F8FAFC" fontSize="4.6" fontWeight="800" fontFamily="sans-serif" letterSpacing="0.5">
+              ASTON
+            </text>
+          </>
+        )}
+
+        {id === 'maserati' && (
+          <>
+            <rect width="64" height="64" rx="14" fill="#121E38" />
+            <path
+              d="M32 13 V49 M32 13 L28 19 M32 13 L36 19 M20 20 V31 C20 36 25 38 32 38 C39 38 44 36 44 31 V20 M20 20 L17 25 M44 20 L47 25 M24 49 H40"
+              stroke="#E5E7EB"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </>
         )}
 

@@ -129,13 +129,16 @@ export function BrandDatabaseView({
                 </div>
               </div>
 
-              {query.trim() && matchedModels.length > 0 && (
+              {query.trim() && (matchedModels.length > 0 || brandModels.length > 0) && (
                 <div className="matched-models-strip">
                   <span className="matched-models-label">
-                    <Tag size={12} /> Matched model{matchedModels.length > 1 ? 's' : ''}:
+                    <Tag size={12} />{' '}
+                    {matchedModels.length > 0 && matchedModels.length < brandModels.length
+                      ? `Matched model${matchedModels.length > 1 ? 's' : ''}:`
+                      : `All ${brand.englishName} models (${brandModels.length}):`}
                   </span>
                   <div className="matched-models-links">
-                    {matchedModels.map((m) => (
+                    {(matchedModels.length > 0 ? matchedModels : brandModels).map((m) => (
                       <button
                         key={m.id}
                         type="button"
