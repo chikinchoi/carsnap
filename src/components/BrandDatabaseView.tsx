@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search, MapPin, Factory, Calendar, ArrowUpRight, Sparkles } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { CAR_BRANDS } from '../data/brands';
 import { CAR_MODELS } from '../data/cars';
 
@@ -40,17 +41,10 @@ export function BrandDatabaseView({
   }, [query, country]);
 
   return (
-    <section className="brands-section" aria-label="Car Brands Encyclopedia">
+    <section className="brands-section" aria-label="Car Brands">
       <div className="catalog-header">
         <div>
-          <span className="section-eyebrow">MARQUE ARCHIVE · 全球車廠品牌圖鑑</span>
-          <h2 className="section-heading">
-            {CAR_BRANDS.length} Famous Car Brands in Hong Kong
-          </h2>
-          <p className="section-sub">
-            Learn the real English names, authentic Hong Kong Cantonese translations (like 凌志, 平治, 萬事得),
-            street slang nicknames (波子, 掃把佬, 牛頭牌), where each brand comes from, and where its factories actually sit.
-          </p>
+          <h1 className="section-heading">Car Brands ({CAR_BRANDS.length})</h1>
         </div>
 
         <label className="search-field" htmlFor="input-search-brands">
@@ -60,7 +54,7 @@ export function BrandDatabaseView({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 波子, 平治, 掃把佬, Italy, Austria..."
+            placeholder="Search 波子, 平治, 掃把佬, Italy..."
           />
         </label>
       </div>
@@ -89,16 +83,10 @@ export function BrandDatabaseView({
               className={`brand-card ${isHighlighted ? 'highlighted' : ''}`}
             >
               <div className="brand-card-top">
-                <div
-                  className="brand-monogram"
-                  style={{ backgroundColor: brand.accentColor }}
-                  aria-hidden="true"
-                >
-                  {brand.monogram}
-                </div>
+                <BrandLogo brandId={brand.id} brandName={brand.englishName} size={48} />
                 <div className="brand-names">
                   <div className="brand-title-row">
-                    <h3>{brand.englishName}</h3>
+                    <h2>{brand.englishName}</h2>
                     <span className="brand-flag">{brand.originFlag}</span>
                   </div>
                   <div className="brand-cantonese">
@@ -109,7 +97,7 @@ export function BrandDatabaseView({
               </div>
 
               <div className="nickname-row">
-                <span className="nickname-label">HK 花名</span>
+                <span className="nickname-label">Nicknames</span>
                 {brand.nicknames.map((n) => (
                   <span key={n} className="nickname-tag">
                     {n}
@@ -121,8 +109,7 @@ export function BrandDatabaseView({
                 <div className="brand-meta-item">
                   <MapPin size={14} />
                   <span>
-                    <strong>Brand From:</strong> {brand.originCountry} ({brand.originCountryZh}) ·{' '}
-                    {brand.headquarters}
+                    <strong>Brand From:</strong> {brand.originCountry} · {brand.headquarters}
                   </span>
                 </div>
                 <div className="brand-meta-item">
@@ -134,7 +121,7 @@ export function BrandDatabaseView({
                 <div className="brand-meta-item">
                   <Factory size={14} />
                   <span>
-                    <strong>Main Plants:</strong> {brand.mainFactories.join(' · ')}
+                    <strong>Made In:</strong> {brand.mainFactories.join(' · ')}
                   </span>
                 </div>
               </div>
@@ -153,7 +140,7 @@ export function BrandDatabaseView({
                   onClick={() => onBrowseBrandCars(brand.id)}
                 >
                   <span>
-                    Inspect {modelCount} {brand.englishName} Model{modelCount > 1 ? 's' : ''} in 3D
+                    View {modelCount} {brand.englishName} Model{modelCount > 1 ? 's' : ''} in 3D
                   </span>
                   <ArrowUpRight size={15} />
                 </button>

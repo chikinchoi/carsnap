@@ -754,8 +754,8 @@ export function CarShowroom3D({
     scene.background = new THREE.Color(nightMoodRef.current ? 0x101215 : 0xe8e4dc);
     scene.fog = new THREE.FogExp2(nightMoodRef.current ? 0x101215 : 0xe8e4dc, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 120);
-    camera.position.set(5.4, 2.7, 5.8);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 120);
+    camera.position.set(4.8, 2.25, 5.2);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -974,8 +974,8 @@ export function CarShowroom3D({
         } else {
           turntableGroup.visible = true;
           trackGroup.visible = false;
-          camera.position.set(5.4, 2.7, 5.8);
-          controls.target.set(0, 0.7, 0);
+          camera.position.set(4.8, 2.25, 5.2);
+          controls.target.set(0, 0.72, 0);
         }
       }
 
@@ -1058,8 +1058,8 @@ export function CarShowroom3D({
       cameraRef.current.position.set(0, 9.8, 11.4);
       controlsRef.current.target.set(0, 0.3, 0);
     } else {
-      cameraRef.current.position.set(5.4, 2.7, 5.8);
-      controlsRef.current.target.set(0, 0.7, 0);
+      cameraRef.current.position.set(4.8, 2.25, 5.2);
+      controlsRef.current.target.set(0, 0.72, 0);
     }
     controlsRef.current.update();
   };
@@ -1072,98 +1072,83 @@ export function CarShowroom3D({
   return (
     <div className={`showroom-shell ${compact ? 'showroom-compact' : ''}`}>
       <div className="showroom-canvas-wrap">
-        <div ref={containerRef} className="showroom-canvas" aria-label={`3D model of ${carName}`} />
-
-        {/* Top-left telemetry badge */}
-        <div className="showroom-overlay-top">
-          <div className="showroom-title-block">
-            <span className="showroom-kicker">
-              {mode === 'turning-circle' ? 'TURNING CIRCLE DEMO · 迴轉半徑模擬' : '360° STUDIO TURNTABLE · 3D 展廳'}
-            </span>
-            <h3 className="showroom-car-title">{carName}</h3>
-            <span className="showroom-car-sub">{cantoneseName}</span>
-          </div>
-
-          <div className="showroom-radius-readout">
-            <span className="radius-label">Turning Radius 迴轉半徑</span>
-            <span className="radius-value">{turningRadiusM.toFixed(1)} m</span>
-          </div>
-        </div>
-
-        {/* Bottom floating controls */}
-        <div className="showroom-controls-bar">
-          <div className="mode-segmented" role="tablist" aria-label="3D view mode">
-            <button
-              type="button"
-              id="btn-mode-turntable"
-              className={`seg-btn ${mode === 'turntable' ? 'active' : ''}`}
-              onClick={() => setMode('turntable')}
-            >
-              <Compass size={14} />
-              <span>Turntable 轉盤</span>
-            </button>
-            <button
-              type="button"
-              id="btn-mode-turning-circle"
-              className={`seg-btn ${mode === 'turning-circle' ? 'active' : ''}`}
-              onClick={() => setMode('turning-circle')}
-            >
-              <CircleDot size={14} />
-              <span>Turning Circle 轉圈</span>
-            </button>
-          </div>
-
-          <div className="showroom-actions">
-            <button
-              type="button"
-              className="icon-ctrl-btn"
-              onClick={() => setIsPlaying((p) => !p)}
-              title={isPlaying ? 'Pause motion' : 'Resume motion'}
-              aria-label={isPlaying ? 'Pause motion' : 'Resume motion'}
-            >
-              {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-            </button>
-            <button
-              type="button"
-              className="icon-ctrl-btn"
-              onClick={() => setNightMood((n) => !n)}
-              title={nightMood ? 'Switch to daylight studio' : 'Switch to night studio'}
-              aria-label="Toggle studio lighting"
-            >
-              {nightMood ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-            <button
-              type="button"
-              className="icon-ctrl-btn"
-              onClick={handleResetCamera}
-              title="Reset 3D camera"
-              aria-label="Reset 3D camera"
-            >
-              <RotateCcw size={15} />
-            </button>
-          </div>
-        </div>
+        <div
+          ref={containerRef}
+          className="showroom-canvas"
+          aria-label={`3D model of ${carName}${cantoneseName ? ` (${cantoneseName})` : ''}`}
+        />
       </div>
 
-      {swatches && swatches.length > 0 && (
-        <div className="swatch-strip">
-          <span className="swatch-label">Paint 車身塗裝</span>
-          <div className="swatch-list">
+      {/* Compact unobstructed dock below the 3D canvas */}
+      <div className="showroom-dock">
+        <div className="mode-segmented" role="tablist" aria-label="3D view mode">
+          <button
+            type="button"
+            id="btn-mode-turntable"
+            className={`seg-btn ${mode === 'turntable' ? 'active' : ''}`}
+            onClick={() => setMode('turntable')}
+          >
+            <Compass size={12} />
+            <span>Turntable</span>
+          </button>
+          <button
+            type="button"
+            id="btn-mode-turning-circle"
+            className={`seg-btn ${mode === 'turning-circle' ? 'active' : ''}`}
+            onClick={() => setMode('turning-circle')}
+          >
+            <CircleDot size={12} />
+            <span>Turning Circle</span>
+          </button>
+        </div>
+
+        {swatches && swatches.length > 0 && (
+          <div className="swatch-dots-row" role="group" aria-label="Car paint colors">
             {swatches.map((sw) => (
               <button
                 key={sw.name}
                 type="button"
-                className={`swatch-btn ${activeColor.toLowerCase() === sw.hex.toLowerCase() ? 'selected' : ''}`}
+                className={`swatch-icon-btn ${activeColor.toLowerCase() === sw.hex.toLowerCase() ? 'selected' : ''}`}
                 onClick={() => handleSwatchClick(sw.hex)}
                 title={sw.name}
+                aria-label={sw.name}
               >
-                <span className="swatch-dot" style={{ backgroundColor: sw.hex }} />
-                <span className="swatch-name">{sw.name}</span>
+                <span className="swatch-dot-lg" style={{ backgroundColor: sw.hex }} />
               </button>
             ))}
           </div>
+        )}
+
+        <div className="showroom-actions">
+          <button
+            type="button"
+            className="icon-ctrl-btn"
+            onClick={() => setIsPlaying((p) => !p)}
+            title={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? 'Pause motion' : 'Resume motion'}
+          >
+            {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+          </button>
+          <button
+            type="button"
+            className="icon-ctrl-btn"
+            onClick={() => setNightMood((n) => !n)}
+            title={nightMood ? 'Daylight studio' : 'Night studio'}
+            aria-label="Toggle studio lighting"
+          >
+            {nightMood ? <Sun size={13} /> : <Moon size={13} />}
+          </button>
+          <button
+            type="button"
+            className="icon-ctrl-btn"
+            onClick={handleResetCamera}
+            title="Reset camera"
+            aria-label="Reset 3D camera"
+          >
+            <RotateCcw size={13} />
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }

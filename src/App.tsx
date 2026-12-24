@@ -4,7 +4,6 @@ import { CarDatabaseView } from './components/CarDatabaseView';
 import { BrandDatabaseView } from './components/BrandDatabaseView';
 import { CarSpotter } from './components/CarSpotter';
 import { CAR_MODELS } from './data/cars';
-import { CAR_BRANDS } from './data/brands';
 
 type ActiveTab = 'cars' | 'spotter' | 'brands';
 
@@ -66,11 +65,13 @@ export function App() {
             }}
           >
             <span className="brand-mark" aria-hidden="true">
-              車
+              <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+                <circle cx="16" cy="16" r="11" stroke="#fff" strokeWidth="2.4" strokeDasharray="48 16" strokeLinecap="round" />
+                <circle cx="16" cy="16" r="4" fill="#fff" />
+              </svg>
             </span>
             <span className="brand-wordmark">
-              <strong>車迷誌</strong>
-              <small>CARSNAP</small>
+              <strong>CarSnap</strong>
             </span>
           </button>
 
@@ -81,8 +82,8 @@ export function App() {
               className={`nav-tab ${activeTab === 'cars' ? 'active' : ''}`}
               onClick={() => setActiveTab('cars')}
             >
-              <Car size={16} />
-              <span>Famous Cars 名車庫</span>
+              <Car size={15} />
+              <span>Famous Cars</span>
             </button>
             <button
               type="button"
@@ -90,8 +91,8 @@ export function App() {
               className={`nav-tab ${activeTab === 'spotter' ? 'active' : ''}`}
               onClick={() => setActiveTab('spotter')}
             >
-              <Camera size={16} />
-              <span>AI Spotter 影相認車</span>
+              <Camera size={15} />
+              <span>AI Spotter</span>
             </button>
             <button
               type="button"
@@ -99,8 +100,8 @@ export function App() {
               className={`nav-tab ${activeTab === 'brands' ? 'active' : ''}`}
               onClick={() => setActiveTab('brands')}
             >
-              <BookOpen size={16} />
-              <span>Brands 品牌圖鑑</span>
+              <BookOpen size={15} />
+              <span>Brands</span>
             </button>
           </nav>
 
@@ -109,45 +110,15 @@ export function App() {
             id="btn-header-random"
             className="btn-header-random"
             onClick={handleGlobalRandom}
-            title="Pick a random iconic car to read"
+            title="Pick a random car"
           >
-            <Shuffle size={15} />
-            <span>Random 隨機</span>
+            <Shuffle size={14} />
+            <span>Random Car</span>
           </button>
         </div>
       </header>
 
       <main className="main-content">
-        <section className="hero-banner">
-          <div className="hero-copy">
-            <h1>CarSnap — Automotive Encyclopedia & AI Car Spotter</h1>
-            <p>
-              Snap a car on the street to uncover its brand, HKD price & rarity — or unwind by exploring{' '}
-              <strong>{CAR_MODELS.length} iconic models spotted in Hong Kong</strong> and{' '}
-              <strong>{CAR_BRANDS.length} global marques</strong> with Cantonese nicknames, factory origins, and a
-              live Three.js 3D turning-circle showroom.
-            </p>
-          </div>
-          <div className="hero-cta-pair">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => setActiveTab('spotter')}
-            >
-              <Camera size={17} />
-              <span>Identify a Car Photo 影相認車</span>
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={handleGlobalRandom}
-            >
-              <Shuffle size={17} />
-              <span>Read Random Car 悶悶地隨機睇</span>
-            </button>
-          </div>
-        </section>
-
         {activeTab === 'cars' && (
           <CarDatabaseView
             selectedCarId={selectedCarId}
@@ -170,8 +141,8 @@ export function App() {
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <span>車迷誌 CarSnap · Built with React, Three.js & Cloudflare Workers AI</span>
-          <span>HKD reference prices reflect Hong Kong market estimates & First Registration Tax context</span>
+          <span>CarSnap · Three.js 3D Showroom & Cloudflare Workers AI</span>
+          <span>HKD prices are market estimates including Hong Kong First Registration Tax</span>
         </div>
       </footer>
     </div>

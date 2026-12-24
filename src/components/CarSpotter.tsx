@@ -15,6 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { CarShowroom3D } from './CarShowroom3D';
+import { BrandLogo } from './BrandLogo';
 import type { IdentificationResult, SpottedEntry } from '../types';
 
 interface CarSpotterProps {
@@ -24,11 +25,11 @@ interface CarSpotterProps {
 const STORAGE_KEY = 'carsnap-spotted-garage-v1';
 
 const SAMPLE_PROMPTS = [
-  { id: 'toyota-crown-comfort-taxi', label: '紅的 HK Red Taxi', tag: 'Common' },
-  { id: 'porsche-911-gt3', label: '波子 911 GT3', tag: 'Rare' },
-  { id: 'nissan-gtr-r35', label: '戰神 GT-R R35', tag: 'JDM' },
-  { id: 'mercedes-g63', label: '平治大G G 63', tag: 'Luxury' },
-  { id: 'pagani-zonda', label: '帕加尼風神 Pagani', tag: 'Unicorn' },
+  { id: 'toyota-crown-comfort-taxi', label: 'HK Red Taxi', tag: 'Common' },
+  { id: 'porsche-911-gt3', label: 'Porsche 911 GT3', tag: 'Rare' },
+  { id: 'nissan-gtr-r35', label: 'Nissan GT-R R35', tag: 'Uncommon' },
+  { id: 'mercedes-g63', label: 'Mercedes-AMG G 63', tag: 'Uncommon' },
+  { id: 'pagani-zonda', label: 'Pagani Zonda', tag: 'Unicorn' },
 ];
 
 async function compressImageToDataUrl(file: Blob, maxDimension = 1024): Promise<string> {
@@ -102,7 +103,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
     }
   }, [history]);
 
-  // Stop camera stream on unmount
   useEffect(() => {
     return () => {
       if (streamRef.current) {
@@ -185,7 +185,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
   const openLiveCamera = async () => {
     setCameraError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      // Fallback to native file camera input on mobile Safari / older browsers
       cameraInputRef.current?.click();
       return;
     }
@@ -203,7 +202,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
         }
       });
     } catch {
-      // If webcam permission denied or no camera hardware, fall back to native capture input
       setCameraError('Live webcam unavailable — opening device camera/photo picker instead.');
       cameraInputRef.current?.click();
     }
@@ -249,19 +247,16 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
   };
 
   return (
-    <section className="spotter-section" aria-label="AI Car Photo Spotter">
+    <section className="spotter-section" aria-label="AI Car Spotter">
       <div className="spotter-header">
         <div>
-          <span className="section-eyebrow">AI VISION SPOTTER · 影相即認車</span>
-          <h2 className="section-heading">Snap or Upload Any Car Photo</h2>
+          <h1 className="section-heading">AI Spotter</h1>
           <p className="section-sub">
-            Powered by Cloudflare Workers AI Vision. Import from your gallery or shoot instantly on the street to get
-            brand, model, Hong Kong HKD estimate, rarity score, and an interactive 3D model.
+            Take or import a car photo to get its brand, model, HKD price, rarity, origin, and manufacturing country.
           </p>
         </div>
       </div>
 
-      {/* Hidden file inputs */}
       <input
         ref={fileInputRef}
         id="input-upload-car-photo"
@@ -280,7 +275,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
         onChange={(e) => void handleFileSelected(e.target.files?.[0])}
       />
 
-      {/* Live Camera Viewfinder */}
       {cameraOpen && (
         <div className="camera-modal">
           <div className="camera-frame">
@@ -303,7 +297,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
         </div>
       )}
 
-      {/* Upload / Capture Dropzone */}
       <div
         className={`spotter-dropzone ${isDragging ? 'dragging' : ''}`}
         onDragOver={(e) => {
@@ -326,8 +319,8 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               onClick={() => void openLiveCamera()}
               disabled={isAnalyzing}
             >
-              <Camera size={18} />
-              <span>Take Photo Instantly 即影即認</span>
+              <Camera size={17} />
+              <span>Take Photo</span>
             </button>
             <button
               type="button"
@@ -336,12 +329,12 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               onClick={() => fileInputRef.current?.click()}
               disabled={isAnalyzing}
             >
-              <Upload size={18} />
-              <span>Import Photo 匯入相片</span>
+              <Upload size={17} />
+              <span>Import Photo</span>
             </button>
           </div>
           <p className="dropzone-hint">
-            Drag & drop a car photo anywhere here, or tap a Hong Kong street sample below to test instantly:
+            Drag & drop a photo here, or try a sample:
           </p>
           <div className="sample-chips">
             {SAMPLE_PROMPTS.map((s) => (
@@ -367,7 +360,7 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
             {isAnalyzing && (
               <div className="analyzing-overlay">
                 <RefreshCw size={22} className="spin" />
-                <span>Scanning badge, grille & silhouette…</span>
+                <span>Identifying car…</span>
               </div>
             )}
           </div>
@@ -384,30 +377,35 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
         </div>
       )}
 
-      {/* Identification Result */}
       {result && !isAnalyzing && (
         <div className="spotter-result-card">
           <div className="result-top-row">
             <div>
               <div className="result-badges">
                 <span className={`rarity-pill ${rarityBadgeClass(result.rarityTier)}`}>
-                  {result.rarityTier} · {result.rarityTierZh}
+                  {result.rarityTier}
                 </span>
                 <span className="confidence-pill">
                   {result.source === 'workers-ai'
                     ? `Workers AI · ${result.confidence}% match`
-                    : `HK Sample Demo · ${result.confidence}%`}
+                    : `Sample · ${result.confidence}%`}
                 </span>
               </div>
-              <h3 className="result-car-name">
-                {result.brand} — {result.model}
-              </h3>
+
+              <div className="result-brand-heading">
+                <BrandLogo brandName={result.brand} size={36} />
+                <h2 className="result-car-name">
+                  {result.brand} {result.model}
+                </h2>
+              </div>
+
               <p className="result-cantonese">
                 {result.brandCantonese} · {result.modelCantonese} ({result.generationYear})
               </p>
+
               {result.nicknames.length > 0 && (
                 <div className="nickname-row">
-                  <span className="nickname-label">HK 花名</span>
+                  <span className="nickname-label">Nicknames</span>
                   {result.nicknames.map((nick) => (
                     <span key={nick} className="nickname-tag">
                       {nick}
@@ -423,18 +421,17 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
                 className="btn-secondary"
                 onClick={() => onOpenCarInDb(result.matchedCarId!)}
               >
-                <BookOpen size={16} />
-                <span>Read Full HK Dossier</span>
+                <BookOpen size={15} />
+                <span>Open Full Profile</span>
               </button>
             )}
           </div>
 
-          {/* 4 Core User-Requested Facts: Price, Rarity, Brand Origin, Made In */}
           <div className="result-metrics-grid">
             <div className="metric-box">
               <div className="metric-head">
                 <Coins size={15} />
-                <span>How Much · 香港參考價</span>
+                <span>Price (HKD)</span>
               </div>
               <div className="metric-value">{result.priceHKD}</div>
               <p className="metric-desc">{result.priceDetail}</p>
@@ -443,7 +440,7 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
             <div className="metric-box">
               <div className="metric-head">
                 <Gem size={15} />
-                <span>How Rare · 香港稀有度 ({result.rarityScore}/100)</span>
+                <span>Rarity ({result.rarityScore}/100)</span>
               </div>
               <div className="rarity-bar-track">
                 <div
@@ -457,19 +454,17 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
             <div className="metric-box">
               <div className="metric-head">
                 <MapPin size={15} />
-                <span>Brand Origin · 品牌來源地</span>
+                <span>Brand From</span>
               </div>
               <div className="metric-value">{result.brandOrigin}</div>
-              <p className="metric-desc">Official marque heritage</p>
             </div>
 
             <div className="metric-box">
               <div className="metric-head">
                 <Factory size={15} />
-                <span>Made In · 製造產地</span>
+                <span>Made In</span>
               </div>
               <div className="metric-value">{result.manufacturedIn}</div>
-              <p className="metric-desc">Primary assembly factory</p>
             </div>
           </div>
 
@@ -477,12 +472,11 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
             <p>{result.summary}</p>
             {result.hkFunFact && (
               <div className="hk-fun-callout">
-                <strong>HK Car Trivia 香港車壇冷知識：</strong> {result.hkFunFact}
+                <strong>Trivia:</strong> {result.hkFunFact}
               </div>
             )}
           </div>
 
-          {/* Live 3D Showroom synced to the identified car! */}
           <div className="result-3d-wrap">
             <CarShowroom3D
               bodyType={result.bodyType}
@@ -496,13 +490,12 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
         </div>
       )}
 
-      {/* Spotted Garage History */}
       {history.length > 0 && (
         <div className="garage-history">
           <div className="garage-head">
             <div className="garage-title">
               <History size={16} />
-              <span>Your Spotted Garage 街拍車庫 ({history.length})</span>
+              <span>Spotted Garage ({history.length})</span>
             </div>
             <button
               type="button"
