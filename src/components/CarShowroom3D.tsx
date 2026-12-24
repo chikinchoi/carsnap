@@ -51,8 +51,8 @@ function createExtrudedProfile(
     bevelThickness,
   });
   geom.center();
-  // Rotate so X is left-right, Y is up, Z is front-back (+Z = front)
-  geom.rotateY(Math.PI / 2);
+  // Rotate -90 deg around Y so shape +X maps to +Z (front) and -X maps to -Z (rear)
+  geom.rotateY(-Math.PI / 2);
   return geom;
 }
 
@@ -531,21 +531,21 @@ function buildProceduralCar(bodyType: CarBodyType, hexColor: string): BuiltCar {
   // Dramatic chrome waterfall front grille for HK Executive MPV (Alphard / Lexus LM)
   if (spec.hasChromeGrille) {
     const grilleBg = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.62, 0.08), trimDarkMat);
-    grilleBg.position.set(0, 0.68, 2.31);
+    grilleBg.position.set(0, 0.68, spec.headlightZ + 0.07);
     root.add(grilleBg);
 
     for (let i = -4; i <= 4; i++) {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.56, 0.095), chromeMat);
-      bar.position.set(i * 0.12, 0.68, 2.32);
+      bar.position.set(i * 0.12, 0.68, spec.headlightZ + 0.09);
       root.add(bar);
     }
   } else {
     // Standard dark intake grille
     const grille = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.width * 0.58, 0.2, 0.06),
+      new THREE.BoxGeometry(spec.width * 0.62, 0.18, 0.08),
       trimDarkMat
     );
-    grille.position.set(0, spec.headlightY - 0.16, spec.headlightZ + 0.04);
+    grille.position.set(0, spec.headlightY - 0.15, spec.headlightZ + 0.11);
     root.add(grille);
   }
 
@@ -585,15 +585,15 @@ function buildProceduralCar(bodyType: CarBodyType, hexColor: string): BuiltCar {
     root.add(spareCap);
   }
 
-  // Headlights
+  // Headlights (proud of front nose bevel so LED blades shine crisply)
   for (const side of [-1, 1]) {
     const hlGeo =
       bodyType === 'suv'
-        ? new THREE.CylinderGeometry(0.11, 0.11, 0.08, 20)
-        : new THREE.BoxGeometry(0.38, 0.1, 0.08);
+        ? new THREE.CylinderGeometry(0.11, 0.11, 0.1, 20)
+        : new THREE.BoxGeometry(0.42, 0.09, 0.12);
     if (bodyType === 'suv') hlGeo.rotateX(Math.PI / 2);
     const hl = new THREE.Mesh(hlGeo, headlightMat);
-    hl.position.set(side * (spec.width * 0.34), spec.headlightY, spec.headlightZ);
+    hl.position.set(side * (spec.width * 0.33), spec.headlightY, spec.headlightZ + 0.09);
     root.add(hl);
     headlightMeshes.push(hl);
   }
@@ -601,48 +601,48 @@ function buildProceduralCar(bodyType: CarBodyType, hexColor: string): BuiltCar {
   // Taillights (full-width blade for supercar/sedan/mpv, twin blocks for jdm/suv/taxi)
   if (bodyType === 'supercar' || bodyType === 'sedan' || bodyType === 'mpv') {
     const tl = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.width * 0.82, 0.075, 0.06),
+      new THREE.BoxGeometry(spec.width * 0.84, 0.075, 0.09),
       taillightMat
     );
-    tl.position.set(0, spec.taillightY, spec.taillightZ);
+    tl.position.set(0, spec.taillightY, spec.taillightZ - 0.06);
     root.add(tl);
     taillightMeshes.push(tl);
   } else {
     for (const side of [-1, 1]) {
-      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.06), taillightMat);
-      tl.position.set(side * (spec.width * 0.34), spec.taillightY, spec.taillightZ);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.09), taillightMat);
+      tl.position.set(side * (spec.width * 0.33), spec.taillightY, spec.taillightZ - 0.06);
       root.add(tl);
       taillightMeshes.push(tl);
     }
   }
 
   // Rear diffuser + twin/quad exhausts
-  const diffuser = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.78, 0.14, 0.12), trimDarkMat);
-  diffuser.position.set(0, 0.32, spec.taillightZ + 0.04);
+  const diffuser = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.78, 0.14, 0.14), trimDarkMat);
+  diffuser.position.set(0, 0.32, spec.taillightZ - 0.02);
   root.add(diffuser);
 
   const exhaustPositions =
     bodyType === 'supercar' ? [-0.46, -0.32, 0.32, 0.46] : [-0.46, 0.46];
   for (const x of exhaustPositions) {
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 14), chromeMat);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 14), chromeMat);
     pipe.rotation.x = Math.PI / 2;
-    pipe.position.set(x, 0.31, spec.taillightZ - 0.03);
+    pipe.position.set(x, 0.31, spec.taillightZ - 0.08);
     root.add(pipe);
   }
 
   // Hong Kong License Plate (Front white, Rear yellow — authentic HK style!)
   const frontPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.11, 0.02),
+    new THREE.BoxGeometry(0.46, 0.11, 0.03),
     new THREE.MeshStandardMaterial({ color: 0xf4f4ef, roughness: 0.3 })
   );
-  frontPlate.position.set(0, 0.42, spec.headlightZ + 0.08);
+  frontPlate.position.set(0, 0.42, spec.headlightZ + 0.15);
   root.add(frontPlate);
 
   const rearPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.11, 0.02),
-    new THREE.MeshStandardMaterial({ color: 0xf2c229, roughness: 0.3 }) // Authentic HK yellow rear plate!
+    new THREE.BoxGeometry(0.46, 0.11, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xf2c229, roughness: 0.3 })
   );
-  rearPlate.position.set(0, 0.54, spec.taillightZ - 0.03);
+  rearPlate.position.set(0, 0.54, spec.taillightZ - 0.08);
   root.add(rearPlate);
 
   // Wheels (4 corners)
