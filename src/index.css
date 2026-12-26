@@ -280,7 +280,7 @@ select {
 .showroom-canvas-wrap {
   position: relative;
   width: 100%;
-  height: 490px;
+  height: 430px;
 }
 
 .showroom-compact .showroom-canvas-wrap {
@@ -2335,17 +2335,13 @@ select {
 }
 
 .showroom-photo-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
   display: block;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.showroom-photo-img.loaded {
-  opacity: 1;
 }
 
 .car-card-photo-wrap {

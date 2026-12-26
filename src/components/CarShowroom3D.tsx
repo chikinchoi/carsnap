@@ -384,6 +384,9 @@ export function CarShowroom3D({
       envTex.dispose();
       pmremGenerator.dispose();
       renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
       builtCarRef.current = null;
     };
   }, [bodyType, brandId, modelId, carName, effectiveView]);
@@ -397,13 +400,13 @@ export function CarShowroom3D({
     <div className={`showroom-shell ${compact ? 'showroom-compact' : ''}`}>
       <div className="showroom-canvas-wrap">
         {effectiveView === 'photo' && photoUrl ? (
-          <div className="showroom-photo-stage">
+          <div key="photo-stage" className="showroom-photo-stage">
             {!photoLoaded && <div className="showroom-photo-skeleton" aria-hidden="true" />}
             <img
               key={photoUrl}
               src={photoUrl}
               alt={`${carName}${cantoneseName ? ` (${cantoneseName})` : ''}`}
-              className={`showroom-photo-img ${photoLoaded ? 'loaded' : ''}`}
+              className="showroom-photo-img"
               referrerPolicy="no-referrer"
               loading="eager"
               decoding="async"
@@ -413,6 +416,7 @@ export function CarShowroom3D({
           </div>
         ) : (
           <div
+            key="3d-stage"
             ref={containerRef}
             className="showroom-canvas"
             aria-label={`3D model of ${carName}${cantoneseName ? ` (${cantoneseName})` : ''}`}
