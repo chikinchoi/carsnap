@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Compass, CircleDot } from 'lucide-react';
+import { Image as ImageIcon, Box, CircleDot } from 'lucide-react';
 import { buildRealisticCar, type BuiltCar } from '../three/buildRealisticCar';
 import type { CarBodyType, PaintSwatch } from '../types';
 
 export type ShowroomMode = 'turntable' | 'turning-circle';
+export type StageView = 'photo' | '3d';
 
 interface CarShowroom3DProps {
   bodyType: CarBodyType;
@@ -15,6 +16,8 @@ interface CarShowroom3DProps {
   cantoneseName?: string;
   brandId?: string;
   modelId?: string;
+  photoUrl?: string | null;
+  defaultView?: StageView;
   turningRadiusM: number;
   swatches?: PaintSwatch[];
   onColorChange?: (hex: string) => void;
@@ -28,18 +31,35 @@ export function CarShowroom3D({
   cantoneseName,
   brandId,
   modelId,
+  photoUrl,
+  defaultView = 'photo',
   turningRadiusM,
   swatches,
   onColorChange,
   compact = false,
 }: CarShowroom3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [stageView, setStageView] = useState<StageView>(
+    photoUrl && defaultView === 'photo' ? 'photo' : '3d'
+  );
   const [mode, setMode] = useState<ShowroomMode>('turntable');
   const [activeColor, setActiveColor] = useState(color);
+  const [photoLoaded, setPhotoLoaded] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
 
   useEffect(() => {
     setActiveColor(color);
   }, [color]);
+
+  useEffect(() => {
+    setPhotoLoaded(false);
+    setPhotoError(false);
+    if (!photoUrl) {
+      setStageView('3d');
+    }
+  }, [photoUrl]);
+
+  const effectiveView: StageView = photoUrl && !photoError ? stageView : '3d';
 
   const modeRef = useRef<ShowroomMode>(mode);
   const turningRadiusRef = useRef<number>(turningRadiusM);
@@ -58,8 +78,9 @@ export function CarShowroom3D({
     }
   }, [activeColor]);
 
-  // Build & run Three.js scene
+  // Build & run Three.js scene only when in 3D view
   useEffect(() => {
+    if (effectiveView !== '3d') return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -365,7 +386,7 @@ export function CarShowroom3D({
       renderer.dispose();
       builtCarRef.current = null;
     };
-  }, [bodyType, brandId, modelId, carName]);
+  }, [bodyType, brandId, modelId, carName, effectiveView]);
 
   const handleSwatchClick = (hex: string) => {
     setActiveColor(hex);
@@ -375,37 +396,71 @@ export function CarShowroom3D({
   return (
     <div className={`showroom-shell ${compact ? 'showroom-compact' : ''}`}>
       <div className="showroom-canvas-wrap">
-        <div
-          ref={containerRef}
-          className="showroom-canvas"
-          aria-label={`3D model of ${carName}${cantoneseName ? ` (${cantoneseName})` : ''}`}
-        />
+        {effectiveView === 'photo' && photoUrl ? (
+          <div className="showroom-photo-stage">
+            {!photoLoaded && <div className="showroom-photo-skeleton" aria-hidden="true" />}
+            <img
+              key={photoUrl}
+              src={photoUrl}
+              alt={`${carName}${cantoneseName ? ` (${cantoneseName})` : ''}`}
+              className={`showroom-photo-img ${photoLoaded ? 'loaded' : ''}`}
+              referrerPolicy="no-referrer"
+              loading="eager"
+              decoding="async"
+              onLoad={() => setPhotoLoaded(true)}
+              onError={() => setPhotoError(true)}
+            />
+          </div>
+        ) : (
+          <div
+            ref={containerRef}
+            className="showroom-canvas"
+            aria-label={`3D model of ${carName}${cantoneseName ? ` (${cantoneseName})` : ''}`}
+          />
+        )}
       </div>
 
-      {/* Minimal dock: only Turntable / Turning Circle + icon-only paint dots */}
+      {/* Minimal dock: Photo / 3D / Turning Circle + icon-only paint dots in 3D mode */}
       <div className="showroom-dock">
-        <div className="mode-segmented" role="tablist" aria-label="3D view mode">
+        <div className="mode-segmented" role="tablist" aria-label="Car view mode">
+          {photoUrl && !photoError && (
+            <button
+              type="button"
+              id="btn-mode-photo"
+              className={`seg-btn ${effectiveView === 'photo' ? 'active' : ''}`}
+              onClick={() => setStageView('photo')}
+            >
+              <ImageIcon size={12} />
+              <span>Photo</span>
+            </button>
+          )}
           <button
             type="button"
             id="btn-mode-turntable"
-            className={`seg-btn ${mode === 'turntable' ? 'active' : ''}`}
-            onClick={() => setMode('turntable')}
+            className={`seg-btn ${effectiveView === '3d' && mode === 'turntable' ? 'active' : ''}`}
+            onClick={() => {
+              setStageView('3d');
+              setMode('turntable');
+            }}
           >
-            <Compass size={12} />
-            <span>Turntable</span>
+            <Box size={12} />
+            <span>3D</span>
           </button>
           <button
             type="button"
             id="btn-mode-turning-circle"
-            className={`seg-btn ${mode === 'turning-circle' ? 'active' : ''}`}
-            onClick={() => setMode('turning-circle')}
+            className={`seg-btn ${effectiveView === '3d' && mode === 'turning-circle' ? 'active' : ''}`}
+            onClick={() => {
+              setStageView('3d');
+              setMode('turning-circle');
+            }}
           >
             <CircleDot size={12} />
             <span>Turning Circle</span>
           </button>
         </div>
 
-        {swatches && swatches.length > 0 && (
+        {effectiveView === '3d' && swatches && swatches.length > 0 && (
           <div className="swatch-dots-row" role="group" aria-label="Car paint colors">
             {swatches.map((sw) => (
               <button
