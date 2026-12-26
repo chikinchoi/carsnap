@@ -32,7 +32,7 @@ export function CarShowroom3D({
   brandId,
   modelId,
   photoUrl,
-  defaultView = 'photo',
+  defaultView = '3d',
   turningRadiusM,
   swatches,
   onColorChange,
@@ -424,20 +424,9 @@ export function CarShowroom3D({
         )}
       </div>
 
-      {/* Minimal dock: Photo / 3D / Turning Circle + icon-only paint dots in 3D mode */}
+      {/* Minimal dock: 3D / Photo / Turning Circle + icon-only paint dots in 3D mode */}
       <div className="showroom-dock">
         <div className="mode-segmented" role="tablist" aria-label="Car view mode">
-          {photoUrl && !photoError && (
-            <button
-              type="button"
-              id="btn-mode-photo"
-              className={`seg-btn ${effectiveView === 'photo' ? 'active' : ''}`}
-              onClick={() => setStageView('photo')}
-            >
-              <ImageIcon size={12} />
-              <span>Photo</span>
-            </button>
-          )}
           <button
             type="button"
             id="btn-mode-turntable"
@@ -450,6 +439,17 @@ export function CarShowroom3D({
             <Box size={12} />
             <span>3D</span>
           </button>
+          {photoUrl && !photoError && (
+            <button
+              type="button"
+              id="btn-mode-photo"
+              className={`seg-btn ${effectiveView === 'photo' ? 'active' : ''}`}
+              onClick={() => setStageView('photo')}
+            >
+              <ImageIcon size={12} />
+              <span>Photo</span>
+            </button>
+          )}
           <button
             type="button"
             id="btn-mode-turning-circle"

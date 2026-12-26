@@ -329,7 +329,7 @@ export function CarDatabaseView({
                 onClick={() => handleCardSelect(car.id)}
               >
                 {thumbUrl ? (
-                  <div className="car-card-photo-wrap" style={{ backgroundColor: '#13161b' }}>
+                  <div className="car-card-photo-wrap">
                     <img
                       src={thumbUrl}
                       alt={car.englishName}
