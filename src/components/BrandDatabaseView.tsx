@@ -16,7 +16,6 @@ import {
 import { BrandLogo } from './BrandLogo';
 import { CarShowroom3D } from './CarShowroom3D';
 import { CAR_BRANDS } from '../data/brands';
-import { getCarPhotoUrl } from '../data/carPhotos';
 import {
   getBrandPronunciation,
   getModelPronunciation,
@@ -293,10 +292,10 @@ export function BrandDatabaseView({
                                 type="button"
                                 className="btn-model-3d"
                                 onClick={() => setPreview3D({ brand, model: m })}
-                                title={`Photo & 3D: ${brand.englishName} ${m.name}`}
+                                title={`3D ${brand.englishName} ${m.name}`}
                               >
                                 <Box size={11} />
-                                <span>View</span>
+                                <span>3D</span>
                               </button>
                             </div>
                           </div>
@@ -413,7 +412,6 @@ export function BrandDatabaseView({
               cantoneseName={preview3D.model.cantonese ?? ''}
               brandId={preview3D.brand.id}
               modelId={preview3D.model.carId ?? preview3D.model.name}
-              photoUrl={getCarPhotoUrl(preview3D.model.carId, preview3D.brand.id, preview3D.model.name)}
               turningRadiusM={5.6}
               swatches={makeDefaultSwatches(preview3D.model.color)}
               compact

@@ -15,7 +15,6 @@ import {
 import { CarShowroom3D } from './CarShowroom3D';
 import { BrandLogo } from './BrandLogo';
 import { CAR_MODELS } from '../data/cars';
-import { getCarPhotoUrl } from '../data/carPhotos';
 import {
   getBrandPronunciation,
   getModelPronunciation,
@@ -121,7 +120,6 @@ export function CarDatabaseView({
             cantoneseName={selectedCar.cantoneseName}
             brandId={selectedCar.brandId}
             modelId={selectedCar.id}
-            photoUrl={getCarPhotoUrl(selectedCar.id, selectedCar.brandId, selectedCar.englishName)}
             turningRadiusM={selectedCar.specs.turningRadiusM}
             swatches={selectedCar.swatches}
           />
@@ -319,7 +317,6 @@ export function CarDatabaseView({
         <div className="car-grid">
           {filteredCars.map((car) => {
             const isSelected = car.id === selectedCar.id;
-            const thumbUrl = getCarPhotoUrl(car.id, car.brandId, car.englishName);
             return (
               <button
                 key={car.id}
@@ -328,24 +325,11 @@ export function CarDatabaseView({
                 className={`car-card ${isSelected ? 'selected' : ''}`}
                 onClick={() => handleCardSelect(car.id)}
               >
-                {thumbUrl ? (
-                  <div className="car-card-photo-wrap">
-                    <img
-                      src={thumbUrl}
-                      alt={car.englishName}
-                      className="car-card-photo"
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="car-card-paint-bar"
-                    style={{ backgroundColor: car.defaultColor }}
-                    aria-hidden="true"
-                  />
-                )}
+                <div
+                  className="car-card-paint-bar"
+                  style={{ backgroundColor: car.defaultColor }}
+                  aria-hidden="true"
+                />
                 <div className="car-card-body">
                   <div className="car-card-meta-top">
                     <span className="car-card-brand-with-logo">

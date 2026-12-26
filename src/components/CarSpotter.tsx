@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { CarShowroom3D } from './CarShowroom3D';
 import { BrandLogo } from './BrandLogo';
-import { getCarPhotoUrl } from '../data/carPhotos';
 import type { IdentificationResult, SpottedEntry } from '../types';
 
 interface CarSpotterProps {
@@ -453,7 +452,6 @@ export function CarSpotter({ onOpenCarInDb }: CarSpotterProps) {
               cantoneseName={result.modelCantonese}
               brandId={result.brand.toLowerCase()}
               modelId={result.matchedCarId ?? result.model}
-              photoUrl={getCarPhotoUrl(result.matchedCarId, result.brand.toLowerCase(), result.model)}
               turningRadiusM={result.turningRadiusM}
               compact
             />
